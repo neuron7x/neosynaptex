@@ -1,0 +1,26 @@
+# Gate DAG executed by N stigmergic agents (tools/stigmergy.py).
+# Agents never talk: each reads the trace log in the shared env, folds it,
+# and the fold alone dictates its next step (claim / work / wait / halt).
+lease_s: 900
+max_failures: 1
+tasks:
+  invariants:
+    cmd: [python, scripts/validate_invariants.py]
+  gamma_ledger_integrity:
+    deps: [invariants]
+    cmd: [python, -m, tools.audit.gamma_ledger_integrity]
+  ledger_evidence_binding:
+    deps: [invariants]
+    cmd: [python, -m, tools.audit.ledger_evidence_binding]
+  kill_signal_coverage:
+    deps: [invariants]
+    cmd: [python, -m, tools.audit.kill_signal_coverage]
+  canon_reference_check:
+    deps: [invariants]
+    cmd: [python, -m, tools.audit.canon_reference_check]
+  replication_index_check:
+    deps: [invariants]
+    cmd: [python, -m, tools.audit.replication_index_check]
+  stigmergy_contract:
+    deps: [gamma_ledger_integrity, ledger_evidence_binding, kill_signal_coverage, canon_reference_check, replication_index_check]
+    cmd: [python, -m, pytest, -q, -p, no:cacheprovider, tests/test_stigmergy.py]
