@@ -65,3 +65,5 @@ evidence/estimator_admissibility/*.json
 
 # DOPA-CLOSURE: large external dataset, not committed
 data/scifact/
+# stigmergic run environments (trace logs are per-run, not source)
+artifacts/stigmergy/

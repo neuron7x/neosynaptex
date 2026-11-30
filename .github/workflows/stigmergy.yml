@@ -1,0 +1,33 @@
+name: stigmergy
+
+# Three agents run the gate DAG (stigmergy.gates.yaml) in parallel with no
+# message passing: each reads the hash-chained trace log in a shared directory
+# and the folded log alone dictates its next action. Green iff every agent
+# halts with halt_done; the trace log is uploaded as provenance.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  swarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet -e . "pydantic>=2" pytest hypothesis
+      - name: 3 agents, 1 environment, 0 messages
+        run: bash scripts/stigmergy_swarm.sh 3
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stigmergy-traces
+          path: artifacts/stigmergy/env/traces/
