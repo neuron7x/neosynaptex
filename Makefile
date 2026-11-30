@@ -1,4 +1,4 @@
-.PHONY: all clean lock sync_locked init validate_contracts test_dynamic verify verify_pr verify_full audit_internal governance_brake unicode_scan secrets_scan sast dependency_audit sbom security package_manifest package_scan test lint format install typecheck reproduce report demo demo_full demo_synthetic_ci thinking_product_report test_thinking_product thinking_compile_artifact test_thinking_compile test_thinking_pipeline thinking_world_class_artifact thinking_finalize thinking_run_pipeline
+.PHONY: autopoiesis autopoiesis_repair all clean lock sync_locked init validate_contracts test_dynamic verify verify_pr verify_full audit_internal governance_brake unicode_scan secrets_scan sast dependency_audit sbom security package_manifest package_scan test lint format install typecheck reproduce report demo demo_full demo_synthetic_ci thinking_product_report test_thinking_product thinking_compile_artifact test_thinking_compile test_thinking_pipeline thinking_world_class_artifact thinking_finalize thinking_run_pipeline
 
 PR_BODY_FILE ?= /tmp/pr_body.txt
 PYTHON ?= python3
@@ -79,7 +79,7 @@ verify_full: install lint test
 
 verify: verify_full
 
-audit_internal: validate_contracts package_scan
+audit_internal: validate_contracts package_scan autopoiesis
 	NFI_FAIL_CLOSED=1 uv run python scripts/validate_invariants.py
 	@echo "Internal audit surfaces executed (contracts + package evidence scan)."
 
@@ -158,3 +158,9 @@ thinking_world_class_artifact:
 
 thinking_run_pipeline:
 	python substrates/bn_syn/scripts/run_thinking_pipeline.py --checklist substrates/bn_syn/docs/MACHINE_THINKING_SHOWCASE_CHECKLIST.md --profile research_v1 --min-capital-index 0.9 --top-k 5 --out-dir proof_bundle/reports
+
+autopoiesis:
+	uv run python -m tools.audit.autopoiesis
+
+autopoiesis_repair:
+	uv run python -m tools.audit.autopoiesis --repair
