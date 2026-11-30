@@ -1,0 +1,32 @@
+name: autopoiesis
+
+# Closed self-maintenance loop: V(S) = membrane · integrity · invariants ·
+# reproduction · operability (tools/audit/autopoiesis.py). Runs on every
+# change and daily, so the organism re-proves its own viability without a
+# human trigger. V = 0 fails closed; the job prints which term broke.
+# Resealing the derived lock is `make autopoiesis_repair` + commit
+# (refused by the tool itself while invariants or the contract gate are red).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  value:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet -e . "pydantic>=2"
+      - name: V(S)
+        run: python -m tools.audit.autopoiesis
